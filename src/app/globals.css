@@ -1,0 +1,242 @@
+@import "tailwindcss";
+
+/* Variante dark : attribut posé par le serveur (cookie) ou préférence système si "auto". */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/* Design tokens ÉCLAT. Palette fixe (sections toujours sombres) + tokens sémantiques qui suivent le thème. */
+@theme {
+  --color-obsidian: #0b0a09;
+  --color-charcoal: #171513;
+  --color-graphite: #22201d;
+  --color-ivory: #f7f4ef;
+  --color-danger: #c4513b;
+  --color-success: #3f9d5e;
+
+  /* sémantiques (clair par défaut, redéfinis plus bas pour le sombre) */
+  --color-bg: #f7f4ef;
+  --color-fg: #1f1c19;
+  --color-surface: #ffffff;
+  --color-surface-2: #efe9e0;
+  --color-muted: #6f6961;
+  --color-line: #e2d9cd;
+  --color-sand: #ece2d5;
+
+  /* accent (couleur du site), redéfini par [data-accent] */
+  --color-gold: #d4af37;
+  --color-gold-soft: #e8cf9a;
+  --color-gold-deep: #a87533;
+  --color-amber: #8f5528;
+  --color-rose: #c98f8a;
+
+  --font-display: var(--font-cormorant), var(--font-amiri), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-manrope), var(--font-plex-ar), Arial, sans-serif;
+
+  --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
+  --breakpoint-xs: 22.5rem;
+}
+
+@layer base {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-bg: #0c0b0a;
+    --color-fg: #f2ede5;
+    --color-surface: #161412;
+    --color-surface-2: #1e1b18;
+    --color-muted: #a39b91;
+    --color-line: #2d2925;
+    --color-sand: #14120f;
+    --color-amber: var(--color-gold-soft);
+  }
+  /* RTL : polices arabes en premier (les polices de repli latines locales, Arial/Times, ont des glyphes arabes et passeraient avant). */
+  :root[dir="rtl"] {
+    --font-display: var(--font-amiri), var(--font-cormorant), serif;
+    --font-sans: var(--font-plex-ar), var(--font-manrope), sans-serif;
+  }
+  :root[data-accent="rose"] { --color-gold: #e3a49b; --color-gold-soft: #f3cdc6; --color-gold-deep: #b56a60; --color-rose: #e3a49b; }
+  :root[data-accent="rose"]:not([data-theme="dark"]) { --color-amber: #9d4f46; }
+  :root[data-accent="emerald"] { --color-gold: #5cc39b; --color-gold-soft: #a9e3cb; --color-gold-deep: #2b8a64; }
+  :root[data-accent="emerald"]:not([data-theme="dark"]) { --color-amber: #1f7454; }
+  :root[data-accent="sapphire"] { --color-gold: #7fa8ee; --color-gold-soft: #bcd2f7; --color-gold-deep: #3d65b5; }
+  :root[data-accent="sapphire"]:not([data-theme="dark"]) { --color-amber: #2f529a; }
+  :root[data-accent="amethyst"] { --color-gold: #b99cf0; --color-gold-soft: #dccbf8; --color-gold-deep: #7552b8; }
+  :root[data-accent="amethyst"]:not([data-theme="dark"]) { --color-amber: #5f3fa0; }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-bg font-sans text-fg antialiased transition-colors duration-500;
+    overflow-x: clip; /* aucun élément décoratif ne doit élargir la page sur mobile */
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: var(--color-gold-soft);
+    color: var(--color-obsidian);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility container-lux {
+  @apply mx-auto w-full max-w-[1520px] px-5 sm:px-8 lg:px-12;
+}
+@utility eyebrow {
+  @apply text-[0.7rem] font-semibold tracking-[0.28em] uppercase;
+  :where([dir="rtl"]) & {
+    letter-spacing: 0;
+    font-size: 0.85rem;
+  }
+}
+@utility text-gradient {
+  @apply bg-gradient-to-r from-gold-soft via-gold to-gold-deep bg-clip-text text-transparent;
+}
+@utility glass {
+  @apply border border-fg/10 bg-surface/65 backdrop-blur-xl;
+}
+@utility btn {
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-7 text-sm font-semibold tracking-wide transition-[background-color,color,border-color,transform,box-shadow] duration-300 ease-(--ease-lux) disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-gold {
+  @apply btn bg-gold text-obsidian shadow-[0_10px_30px_-10px_var(--color-gold)] hover:-translate-y-0.5 hover:bg-gold-soft hover:shadow-[0_18px_40px_-12px_var(--color-gold)] active:translate-y-px;
+}
+@utility btn-dark {
+  @apply btn bg-fg text-bg hover:-translate-y-0.5 hover:opacity-90 active:translate-y-px;
+}
+@utility btn-ghost {
+  @apply btn border border-current/30 backdrop-blur-sm hover:border-current/70 hover:bg-current/5;
+}
+@utility field {
+  @apply w-full min-h-12 rounded-xl border border-line bg-surface px-4 text-[0.95rem] text-fg placeholder:text-muted/70 transition-colors focus:border-gold focus:outline-none aria-[invalid=true]:border-danger;
+}
+@utility label {
+  @apply mb-1.5 block text-sm font-medium text-fg;
+}
+@utility field-error {
+  @apply mt-1 text-sm text-danger;
+}
+@utility a-card {
+  @apply rounded-xl border border-fg/8 bg-surface;
+}
+@utility a-field {
+  @apply w-full min-h-10 rounded-lg border border-fg/12 bg-bg px-3 text-sm text-fg placeholder:text-fg/30 focus:border-gold focus:outline-none aria-[invalid=true]:border-danger;
+}
+@utility a-label {
+  @apply mb-1.5 block text-xs font-medium tracking-wide text-fg/60;
+}
+@utility a-btn {
+  @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-fg/12 px-4 text-sm font-medium text-fg transition-colors duration-150 hover:bg-fg/6 disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility a-btn-gold {
+  @apply a-btn border-gold bg-gold text-obsidian hover:bg-gold-soft;
+}
+@utility a-table {
+  @apply w-full text-start text-sm;
+  & th {
+    @apply border-b border-fg/8 px-3 py-2.5 text-start text-xs font-medium tracking-wide text-fg/50;
+  }
+  & td {
+    @apply border-b border-fg/5 px-3 py-3 align-middle;
+  }
+  /* Montants et quantités sur une seule ligne. */
+  & td:is(.text-end) {
+    @apply whitespace-nowrap;
+  }
+}
+
+/* Halo doré animé du hero (transform/opacity uniquement). */
+@keyframes eclat-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(2%, -3%, 0) scale(1.08);
+    opacity: 0.8;
+  }
+}
+.animate-drift {
+  animation: eclat-drift 14s ease-in-out infinite;
+}
+@keyframes eclat-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+.skeleton {
+  @apply relative overflow-hidden rounded-md bg-black/6;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.5), transparent);
+  animation: eclat-shimmer 1.4s infinite;
+}
+
+/* ——— Effets "3D" de l'accueil (désactivés par la règle prefers-reduced-motion ci-dessus) ——— */
+@keyframes eclat-sweep {
+  0%, 55% { transform: translateX(-60px); opacity: 0; }
+  62% { opacity: 1; }
+  85%, 100% { transform: translateX(320px); opacity: 0; }
+}
+.bottle-sweep {
+  animation: eclat-sweep 6s var(--ease-lux) infinite;
+}
+@keyframes eclat-rise {
+  0% { transform: translate3d(0, 0, 0) scale(0.6); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translate3d(var(--dx, 10px), -260px, 0) scale(1); opacity: 0; }
+}
+.sparkle {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fff6dc 0%, #e8cf9a 35%, transparent 70%);
+  animation: eclat-rise var(--dur, 7s) linear infinite;
+  animation-delay: var(--delay, 0s);
+  will-change: transform, opacity;
+}
+@keyframes eclat-smoke {
+  0% { transform: translate3d(0, 30px, 0) scale(0.8) rotate(-6deg); opacity: 0; }
+  30% { opacity: 0.55; }
+  100% { transform: translate3d(40px, -140px, 0) scale(1.35) rotate(10deg); opacity: 0; }
+}
+.smoke {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(28px);
+  background: radial-gradient(ellipse at center, rgb(232 207 154 / 0.35), transparent 65%);
+  animation: eclat-smoke var(--dur, 12s) ease-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+/* Bandeau défilant (contenu dupliqué : boucle sans couture ; sens inversé en RTL). */
+@keyframes eclat-marquee {
+  to { transform: translateX(-50%); }
+}
+@keyframes eclat-marquee-rtl {
+  to { transform: translateX(50%); }
+}
+.marquee {
+  animation: eclat-marquee 40s linear infinite;
+}
+[dir="rtl"] .marquee {
+  animation-name: eclat-marquee-rtl;
+}
