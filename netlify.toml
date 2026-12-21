@@ -6,3 +6,7 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# Runtime Next.js (SSR, server actions, proxy) : déclaré explicitement.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
