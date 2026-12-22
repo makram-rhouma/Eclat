@@ -37,7 +37,7 @@ export const fr = {
     accent: "Couleur du site",
     accents: { gold: "Or", rose: "Rosé", emerald: "Émeraude", sapphire: "Saphir", amethyst: "Améthyste" },
   },
-  tabs: { label: "Navigation rapide", tracking: "Suivi", menu: "Menu", cart: "Panier" },
+  tabs: { label: "Navigation rapide", tracking: "Suivi", menu: "Menu", cart: "Panier", login: "Connexion" },
   header: {
     openMenu: "Ouvrir le menu",
     closeMenu: "Fermer le menu",

@@ -282,7 +282,7 @@ export const adminTn: AdminDict = {
     compare: "السوم القديم",
     adjust: "بدّل",
     initialStock: "الستوك الأوّل",
-    saveFirst: "سجّل المسودّة الأول باش تزيد تصاور.",
+    saveFirst: "التصاور اللي اخترتهم يتبعثو كي تسجّل المنتوج.",
     addPhotos: "زيد تصاور",
     feature: "برّزو فالأكاي",
     unpublish: "نحّيه من السيت (مسودّة)",

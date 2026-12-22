@@ -38,7 +38,7 @@ export const tn: Dict = {
     accent: "لون السيت",
     accents: { gold: "ذهبي", rose: "روز", emerald: "أخضر زمردي", sapphire: "أزرق", amethyst: "موف" },
   },
-  tabs: { label: "تنقّل سريع", tracking: "التتبّع", menu: "المينو", cart: "الباني" },
+  tabs: { label: "تنقّل سريع", tracking: "التتبّع", menu: "المينو", cart: "الباني", login: "دخول" },
   header: {
     openMenu: "حلّ المنيو",
     closeMenu: "سكّر المنيو",

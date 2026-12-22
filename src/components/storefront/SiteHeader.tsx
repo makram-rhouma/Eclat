@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Home, Menu, PackageSearch, Search, ShoppingBag, Store, X } from "lucide-react";
+import { Home, LogIn, Menu, PackageSearch, Search, ShoppingBag, Store, X } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { useCart } from "@/features/cart/CartProvider";
 import { PrefsButton, PrefsPanel } from "@/components/storefront/PrefsSwitcher";
@@ -167,6 +167,9 @@ export function SiteHeader() {
                   </li>
                 ))}
               </ul>
+              <Link href="/admin/login" className="mt-6 flex items-center justify-center gap-2 rounded-full border border-line py-3 text-sm transition-colors hover:text-amber">
+                <LogIn className="size-4" /> {t.tabs.login}
+              </Link>
               <div className="mt-8"><PrefsPanel /></div>
               <p className="mt-8 font-display text-lg text-amber italic">{t.common.tagline} ♡</p>
             </motion.nav>

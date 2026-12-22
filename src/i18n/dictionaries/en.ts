@@ -37,7 +37,7 @@ export const en: Dict = {
     accent: "Site colour",
     accents: { gold: "Gold", rose: "Rosé", emerald: "Emerald", sapphire: "Sapphire", amethyst: "Amethyst" },
   },
-  tabs: { label: "Quick navigation", tracking: "Tracking", menu: "Menu", cart: "Cart" },
+  tabs: { label: "Quick navigation", tracking: "Tracking", menu: "Menu", cart: "Cart", login: "Sign in" },
   header: {
     openMenu: "Open menu",
     closeMenu: "Close menu",

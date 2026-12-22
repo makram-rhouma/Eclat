@@ -37,7 +37,7 @@ export const ar: Dict = {
     accent: "لون الموقع",
     accents: { gold: "ذهبي", rose: "وردي", emerald: "زمردي", sapphire: "ياقوتي", amethyst: "بنفسجي" },
   },
-  tabs: { label: "تنقل سريع", tracking: "التتبع", menu: "القائمة", cart: "السلة" },
+  tabs: { label: "تنقل سريع", tracking: "التتبع", menu: "القائمة", cart: "السلة", login: "تسجيل الدخول" },
   header: {
     openMenu: "فتح القائمة",
     closeMenu: "إغلاق القائمة",

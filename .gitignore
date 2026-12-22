@@ -15,3 +15,5 @@ supabase/.branches/
 # identifiants de test locaux
 .dev-admin.local
 .claude/
+deploy/
+deno.lock

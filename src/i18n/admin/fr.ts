@@ -401,7 +401,7 @@ export const adminFr = {
     noteLabels: { top: "Notes de tête", heart: "Notes de cœur", base: "Notes de fond" } as Record<string, string>,
     gallery: "Galerie photo",
     galleryHint: "JPEG, PNG, WebP ou AVIF, 5 Mo max. Format conseillé 4:5. Indiquez un texte alternatif descriptif. Sans photo, la boutique affiche un flacon 3D.",
-    saveFirst: "Enregistrez d’abord le brouillon pour ajouter des photos.",
+    saveFirst: "Les photos choisies seront envoyées à l’enregistrement du produit.",
     alt: "Texte alternatif",
     tempIllustration: "Visuel temporaire — à remplacer par une vraie photo.",
     makePrimary: "Définir comme image principale",

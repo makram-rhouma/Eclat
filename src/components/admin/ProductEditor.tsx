@@ -84,6 +84,8 @@ export function ProductEditor({ initial, categories }: { initial?: ProductInitia
   });
   const [images, setImages] = useState<ImageRow[]>(initial?.images ?? []);
   const [uploadMsg, setUploadMsg] = useState<ActionState>({});
+  // Nouveau produit : photos choisies avant le premier enregistrement, envoyées juste après sa création.
+  const [queued, setQueued] = useState<{ file: File; url: string }[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const set = <K extends keyof typeof p>(k: K, v: (typeof p)[K]) => setP((prev) => ({ ...prev, [k]: v }));
@@ -105,6 +107,7 @@ export function ProductEditor({ initial, categories }: { initial?: ProductInitia
     };
     startTransition(async () => {
       const res = await saveProduct(payload);
+      if (res.ok && res.id && !initial?.id && queued.length) await uploadFiles(res.id, queued.map((x) => x.file));
       setState(res);
       sessionStorage.setItem(FLASH_KEY, JSON.stringify({ productId: initial?.id ?? res.id, res }));
       if (res.id && !initial?.id) router.push(`/admin/produits/${res.id}`);
@@ -112,19 +115,28 @@ export function ProductEditor({ initial, categories }: { initial?: ProductInitia
     });
   };
 
-  const onUpload = async (files: FileList | null) => {
-    if (!files?.length || !initial?.id) return;
-    for (const file of Array.from(files)) {
+  const uploadFiles = async (productId: string, files: File[]) => {
+    for (const file of files) {
       const fd = new FormData();
-      fd.set("product_id", initial.id);
+      fd.set("product_id", productId);
       fd.set("file", file);
       fd.set("alt_text", `${p.name} — flacon`);
       const res = await uploadProductImage(fd);
       setUploadMsg(res);
       if (res.ok && res.id && res.path) setImages((imgs) => [...imgs, { id: res.id!, storage_path: res.path!, alt_text: `${p.name} — flacon`, is_primary: imgs.length === 0 }]);
     }
-    if (fileRef.current) fileRef.current.value = "";
   };
+
+  const onUpload = async (files: FileList | null) => {
+    if (!files?.length) return;
+    const list = Array.from(files);
+    if (fileRef.current) fileRef.current.value = "";
+    if (initial?.id) await uploadFiles(initial.id, list);
+    else setQueued((ps) => [...ps, ...list.map((file) => ({ file, url: URL.createObjectURL(file) }))]);
+  };
+  const addPhotosButton = (
+    <label className="a-btn cursor-pointer"><ImagePlus className="size-4" /> {d.editor.addPhotos}<input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple className="sr-only" onChange={(e) => onUpload(e.target.files)} /></label>
+  );
 
   const moveImage = (i: number, d: -1 | 1) => setImages((imgs) => {
     const next = [...imgs];
@@ -246,7 +258,22 @@ export function ProductEditor({ initial, categories }: { initial?: ProductInitia
 
         <FormSection title={d.editor.gallery} description={d.editor.galleryHint}>
           {!initial?.id ? (
-            <p className="text-sm text-fg/50">{d.editor.saveFirst}</p>
+            <>
+              {queued.length > 0 && (
+                <ul className="flex flex-wrap gap-2">
+                  {queued.map((x) => (
+                    <li key={x.url} className="relative h-24 w-20 overflow-hidden rounded border border-fg/8">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- aperçu local (blob:) avant envoi */}
+                      <img src={x.url} alt="" className="size-full object-cover" />
+                      <button type="button" aria-label={d.editor.removeImage} onClick={() => { URL.revokeObjectURL(x.url); setQueued((ps) => ps.filter((y) => y.url !== x.url)); }} className="absolute end-1 top-1 grid size-7 place-items-center rounded-full bg-bg/80 text-red-700 dark:text-red-300"><Trash2 className="size-3.5" /></button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div>{addPhotosButton}</div>
+              <p className="text-xs text-fg/40">{d.editor.saveFirst}</p>
+              <ActionMessage state={uploadMsg} />
+            </>
           ) : (
             <>
               {images.length > 0 && (
@@ -268,7 +295,7 @@ export function ProductEditor({ initial, categories }: { initial?: ProductInitia
                 </ul>
               )}
               <div className="flex flex-wrap gap-2">
-                <label className="a-btn cursor-pointer"><ImagePlus className="size-4" /> {d.editor.addPhotos}<input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple className="sr-only" onChange={(e) => onUpload(e.target.files)} /></label>
+                {addPhotosButton}
                 <button type="button" className="a-btn" onClick={async () => { const res = await addPlaceholderImage(initial.id, p.theme); setUploadMsg(res); if (res.ok && res.id && res.path) setImages((imgs) => [...imgs, { id: res.id!, storage_path: res.path!, alt_text: "Illustration temporaire du flacon", is_primary: imgs.length === 0 }]); }}>
                   <Sparkles className="size-4" /> {d.editor.addTemp}
                 </button>

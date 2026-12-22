@@ -402,7 +402,7 @@ export const adminEn: AdminDict = {
     noteLabels: { top: "Top notes", heart: "Heart notes", base: "Base notes" },
     gallery: "Photo gallery",
     galleryHint: "JPEG, PNG, WebP or AVIF, 5 MB max. 4:5 recommended. Add descriptive alt text. Without a photo, the shop shows a 3D bottle.",
-    saveFirst: "Save the draft first to add photos.",
+    saveFirst: "Selected photos are uploaded when you save the product.",
     alt: "Alt text",
     tempIllustration: "Temporary visual — replace with a real photo.",
     makePrimary: "Set as main image",

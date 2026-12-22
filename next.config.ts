@@ -11,6 +11,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Upload de photos (5 Mo max côté serveur) via Server Actions : la limite par défaut est 1 Mo.
+  experimental: { serverActions: { bodySizeLimit: "6mb" } },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: supabaseUrl
