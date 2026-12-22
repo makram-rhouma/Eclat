@@ -1,7 +1,7 @@
 -- Tests base de données : npx supabase test db  (tout est annulé par le rollback final)
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(31);
+select plan(34);
 
 -- Utilisateurs de test --------------------------------------------------------
 insert into auth.users (id, email) values
@@ -87,6 +87,12 @@ select results_eq(
   $$ values ('emerald'::text, 1), ('rose'::text, 2) $$, 'lignes séparées par couleur');
 select throws_ok($$ insert into public.order_items (order_id, product_name_snapshot, sku_snapshot, unit_price_tnd, quantity, line_total_tnd, bottle_color)
   select id, 'x', 'x', 1, 1, 1, 'fuchsia' from public.orders limit 1 $$, '23514', null, 'couleur hors liste refusée');
+
+-- Code « livraison offerte » ------------------------------------------------
+insert into public.coupons (code, discount_type, discount_value, free_shipping) values ('LIVRAISON', 'fixed', 0, true);
+select is((public.compute_order_totals(50, 'Tunis', 'LIVRAISON', false) ->> 'shipping_fee_tnd')::numeric, 0::numeric, 'code livraison offerte : frais à 0');
+select is((public.compute_order_totals(50, 'Tunis', '', false) ->> 'shipping_fee_tnd')::numeric, 7::numeric, 'sans code : frais de la zone');
+select throws_ok($$ insert into public.coupons (code, discount_type, discount_value) values ('VIDE', 'fixed', 0) $$, '23514', null, 'code sans avantage refusé');
 
 select * from finish();
 rollback;

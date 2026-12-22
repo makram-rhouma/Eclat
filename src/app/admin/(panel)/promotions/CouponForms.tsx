@@ -16,12 +16,13 @@ export function CouponCreateForm() {
       <div><label htmlFor="code" className="a-label">{t.promo.code}</label><input id="code" name="code" required className="a-field uppercase" /></div>
       <div className="grid grid-cols-2 gap-3">
         <div><label htmlFor="discount_type" className="a-label">{t.common.type}</label><select id="discount_type" name="discount_type" className="a-field"><option value="percent">{t.promo.percent}</option><option value="fixed">{t.promo.fixed}</option></select></div>
-        <div><label htmlFor="discount_value" className="a-label">{t.promo.value}</label><input id="discount_value" name="discount_value" inputMode="decimal" required className="a-field" /></div>
+        <div><label htmlFor="discount_value" className="a-label">{t.promo.value}</label><input id="discount_value" name="discount_value" inputMode="decimal" defaultValue="0" required className="a-field" /></div>
         <div><label htmlFor="minimum_order_tnd" className="a-label">{t.promo.minCart}</label><input id="minimum_order_tnd" name="minimum_order_tnd" inputMode="decimal" defaultValue="0" className="a-field" /></div>
         <div><label htmlFor="usage_limit" className="a-label">{t.promo.limit}</label><input id="usage_limit" name="usage_limit" type="number" min={1} placeholder={t.promo.unlimited} className="a-field" /></div>
         <div><label htmlFor="starts_at" className="a-label">{t.promo.start}</label><input id="starts_at" name="starts_at" type="datetime-local" className="a-field" /></div>
         <div><label htmlFor="ends_at" className="a-label">{t.promo.end}</label><input id="ends_at" name="ends_at" type="datetime-local" className="a-field" /></div>
       </div>
+      <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="free_shipping" className="mt-0.5 accent-gold" /> <span>{t.promo.freeShipping}<span className="block text-xs text-fg/40">{t.promo.freeShippingHint}</span></span></label>
       <button className="a-btn-gold w-full" disabled={pending}>{t.promo.createCode}</button>
       <ActionMessage state={state} />
     </form>

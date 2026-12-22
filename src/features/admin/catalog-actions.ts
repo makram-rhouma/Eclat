@@ -67,12 +67,14 @@ const couponSchema = z
   .object({
     code: z.string().trim().toUpperCase().regex(/^[A-Z0-9_-]{3,32}$/, "Code : 3 à 32 caractères (A-Z, 0-9, - _)."),
     discount_type: z.enum(["percent", "fixed"]),
-    discount_value: z.coerce.number().positive("Valeur > 0.").multipleOf(0.001),
+    discount_value: z.coerce.number().min(0, "Valeur ≥ 0.").multipleOf(0.001),
+    free_shipping: z.preprocess((v) => v === "on" || v === true, z.boolean()),
     minimum_order_tnd: money.default(0),
     starts_at: optDate,
     ends_at: optDate,
     usage_limit: z.preprocess((v) => (v === "" ? null : v), z.coerce.number().int().positive().nullable()),
   })
+  .refine((c) => c.discount_value > 0 || c.free_shipping, { message: "Indiquez une remise ou cochez « Livraison offerte »." })
   .refine((c) => c.discount_type !== "percent" || c.discount_value <= 100, { message: "Un pourcentage ne peut pas dépasser 100." })
   .refine((c) => !c.starts_at || !c.ends_at || c.ends_at > c.starts_at, { message: "La date de fin doit suivre la date de début." });
 
@@ -80,7 +82,9 @@ export async function createCoupon(_prev: ActionState, formData: FormData): Prom
   const parsed = couponSchema.safeParse(fd(formData));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
   return adminAction(EDITOR_ROLES, async ({ supabase }) => {
-    check(await supabase.from("coupons").insert(parsed.data));
+    // Champ omis quand décoché : la création reste possible avant la migration « livraison offerte ».
+    const { free_shipping, ...rest } = parsed.data;
+    check(await supabase.from("coupons").insert(free_shipping ? parsed.data : rest));
     return { ok: true, message: `Code ${parsed.data.code} créé.` };
   });
 }

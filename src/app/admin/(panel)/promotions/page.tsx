@@ -29,7 +29,7 @@ export default async function PromotionsPage() {
                 return (
                   <tr key={c.id}>
                     <td className="font-mono">{c.code}</td>
-                    <td dir="ltr" className="text-start">{c.discount_type === "percent" ? `${c.discount_value} %` : formatTnd(c.discount_value)}</td>
+                    <td dir="ltr" className="text-start">{c.discount_value > 0 && (c.discount_type === "percent" ? `${c.discount_value} %` : formatTnd(c.discount_value))}{c.discount_value > 0 && c.free_shipping && " + "}{c.free_shipping && t.promo.freeShippingShort}</td>
                     <td>{c.minimum_order_tnd > 0 ? formatTnd(c.minimum_order_tnd) : "—"}</td>
                     <td className="text-fg/60">{fmtDate(c.starts_at)} → {fmtDate(c.ends_at)}</td>
                     <td className="text-end">{c.used_count}{c.usage_limit ? ` / ${c.usage_limit}` : ""}</td>

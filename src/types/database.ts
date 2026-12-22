@@ -93,14 +93,14 @@ isOneToOne: true
                   ]
                 },"coupons": {
                   Row: {
-                    "code": string,"created_at": string,"discount_type": Database["public"]['Enums']["discount_type"],"discount_value": number,"ends_at": string | null,"id": string,"is_active": boolean,"minimum_order_tnd": number,"starts_at": string | null,"usage_limit": number | null,"used_count": number
+                    "code": string,"created_at": string,"discount_type": Database["public"]['Enums']["discount_type"],"discount_value": number,"ends_at": string | null,"free_shipping": boolean,"id": string,"is_active": boolean,"minimum_order_tnd": number,"starts_at": string | null,"usage_limit": number | null,"used_count": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "code": string,"created_at"?: string,"discount_type": Database["public"]['Enums']["discount_type"],"discount_value": number,"ends_at"?: string | null,"id"?: string,"is_active"?: boolean,"minimum_order_tnd"?: number,"starts_at"?: string | null,"usage_limit"?: number | null,"used_count"?: number
+                    "code": string,"created_at"?: string,"discount_type": Database["public"]['Enums']["discount_type"],"discount_value": number,"ends_at"?: string | null,"free_shipping"?: boolean,"id"?: string,"is_active"?: boolean,"minimum_order_tnd"?: number,"starts_at"?: string | null,"usage_limit"?: number | null,"used_count"?: number
                   }
                   Update: {
-                    "code"?: string,"created_at"?: string,"discount_type"?: Database["public"]['Enums']["discount_type"],"discount_value"?: number,"ends_at"?: string | null,"id"?: string,"is_active"?: boolean,"minimum_order_tnd"?: number,"starts_at"?: string | null,"usage_limit"?: number | null,"used_count"?: number
+                    "code"?: string,"created_at"?: string,"discount_type"?: Database["public"]['Enums']["discount_type"],"discount_value"?: number,"ends_at"?: string | null,"free_shipping"?: boolean,"id"?: string,"is_active"?: boolean,"minimum_order_tnd"?: number,"starts_at"?: string | null,"usage_limit"?: number | null,"used_count"?: number
                   }
                   Relationships: [
                     

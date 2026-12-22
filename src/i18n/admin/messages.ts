@@ -9,6 +9,7 @@ const MSG: Record<string, [string, string, string]> = {
   "Enregistré.": ["Saved.", "تم الحفظ.", "تسجّل."],
   "Brouillon enregistré.": ["Draft saved.", "تم حفظ المسودة.", "المسودّة تسجّلت."],
   "Produit publié.": ["Product published.", "تم نشر المنتج.", "البرودوي تنشر."],
+  "Indiquez une remise ou cochez « Livraison offerte ».": ["Enter a discount or tick “Free delivery”.", "أدخل خصمًا أو فعّل «توصيل مجاني».", "حط تخفيض ولا اختار «توصيل بلاش»."],
   "Produit supprimé.": ["Product deleted.", "تم حذف المنتج.", "البرودوي تفسخ."],
   "Produit déjà commandé : archivé au lieu d’être supprimé.": ["Product already ordered: archived instead of deleted.", "المنتج مطلوب سابقًا: تمت أرشفته بدل حذفه.", "البرودوي تطلب قبل: تأرشف عوض ما يتفسخ."],
   "Produit archivé.": ["Product archived.", "تمت أرشفة المنتج.", "البرودوي تأرشف."],
