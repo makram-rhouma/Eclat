@@ -5,6 +5,7 @@ import { z } from "zod";
 import { adminAction, check, type ActionState } from "@/features/admin/helpers";
 import { productSchema } from "@/features/admin/product-schema";
 import { EDITOR_ROLES } from "@/lib/auth";
+import { createServiceClient } from "@/lib/supabase/service";
 import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES, MEDIA_BUCKET, placeholderTheme, sniffImageType } from "@/lib/images";
 
 /**
@@ -130,4 +131,34 @@ export async function uploadMedia(formData: FormData): Promise<ActionState> {
     check(await supabase.storage.from(MEDIA_BUCKET).upload(path, bytes, { contentType: type, cacheControl: "31536000" }));
   }, false);
   return res.error ? res : { ok: true, path };
+}
+
+/**
+ * Suppression définitive d'un produit jamais commandé (variantes, mouvements de stock, photos).
+ * Produit déjà commandé : archivé à la place, pour garder l'historique des commandes intact.
+ * Le rôle est vérifié par adminAction ; le client service contourne l'absence de droit DELETE (RLS).
+ */
+export async function deleteProduct(productId: string): Promise<ActionState> {
+  if (!z.uuid().safeParse(productId).success) return { error: "Requête invalide." };
+  return adminAction(EDITOR_ROLES, async () => {
+    const db = createServiceClient();
+    const variants = check(await db.from("product_variants").select("id").eq("product_id", productId));
+    const ids = variants.map((v) => v.id);
+    const ordered = ids.length ? `product_id.eq.${productId},variant_id.in.(${ids.join(",")})` : `product_id.eq.${productId}`;
+    const { count, error } = await db.from("order_items").select("id", { count: "exact", head: true }).or(ordered);
+    if (error) throw new Error(error.message);
+    if (count) {
+      check(await db.from("products").update({ status: "archived" }).eq("id", productId));
+      return { ok: true, message: "Produit déjà commandé : archivé au lieu d’être supprimé." };
+    }
+    const images = check(await db.from("product_images").select("storage_path").eq("product_id", productId));
+    if (ids.length) {
+      check(await db.from("stock_movements").delete().in("variant_id", ids));
+      check(await db.from("product_variants").delete().eq("product_id", productId));
+    }
+    check(await db.from("products").delete().eq("id", productId));
+    const files = images.map((i) => i.storage_path).filter((p) => !placeholderTheme(p));
+    if (files.length) await db.storage.from(MEDIA_BUCKET).remove(files); // fichiers orphelins sans gravité si échec
+    return { ok: true, message: "Produit supprimé." };
+  });
 }

@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/admin/AdminShell";
 import { EmptyState } from "@/components/admin/ui";
 import { Pagination } from "@/components/admin/Pagination";
 import { ProductImage } from "@/components/brand/ProductImage";
+import { ProductRowActions } from "@/app/admin/(panel)/produits/ProductRowActions";
 import { EDITOR_ROLES, requireStaff } from "@/lib/auth";
 import { formatTnd } from "@/lib/money";
 import { placeholderTheme } from "@/lib/images";
@@ -61,8 +62,8 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
         <EmptyState title={t.products.empty} text={t.products.emptyText} action={{ href: "/admin/produits/nouveau", label: t.products.new }} />
       ) : (
         <div className="a-card overflow-x-auto">
-          <table className="a-table min-w-[720px]">
-            <thead><tr><th>{t.common.product}</th><th>{t.common.category}</th><th>{t.common.status}</th><th className="text-end">{t.products.priceFrom}</th><th className="text-end">{t.common.stock}</th></tr></thead>
+          <table className="a-table min-w-[820px]">
+            <thead><tr><th>{t.common.product}</th><th>{t.common.category}</th><th>{t.common.status}</th><th className="text-end">{t.products.priceFrom}</th><th className="text-end">{t.common.stock}</th><th className="sticky end-0 bg-surface text-end">{t.products.actions}</th></tr></thead>
             <tbody>
               {pageRows.map((p) => (
                 <tr key={p.id} className="hover:bg-fg/3">
@@ -79,6 +80,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
                   <td><span className={`rounded-full px-2.5 py-0.5 text-xs ${STATUS_TONE[p.status]}`}>{t.products.statusOpt[p.status]}</span></td>
                   <td className="text-end">{p.minPrice !== null ? formatTnd(p.minPrice) : "—"}</td>
                   <td className={`text-end ${p.stock <= 0 ? "text-red-700 dark:text-red-300" : p.low ? "text-amber-700 dark:text-amber-300" : ""}`}>{p.stock}</td>
+                  <td className="sticky end-0 bg-surface"><ProductRowActions id={p.id} name={p.name} slug={p.slug} published={p.status === "published"} /></td>
                 </tr>
               ))}
             </tbody>
