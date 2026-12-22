@@ -7,7 +7,7 @@ import { ArrowDown, ArrowUp, ImagePlus, Plus, Sparkles, Star, Trash2 } from "luc
 import { addPlaceholderImage, saveProduct, uploadProductImage } from "@/features/admin/product-actions";
 import type { ActionState } from "@/features/admin/helpers";
 import { FormSection, ActionMessage } from "@/components/admin/ui";
-import { ProductImage } from "@/components/brand/ProductImage";
+import { CutoutStage, ProductImage } from "@/components/brand/ProductImage";
 import { THEME_STYLES } from "@/components/brand/BottleArt";
 import { PriceDisplay } from "@/components/storefront/ProductBits";
 import { PRODUCT_THEMES, placeholderTheme, type ProductTheme } from "@/lib/images";
@@ -85,7 +85,9 @@ export function ProductEditor({ initial, categories }: { initial?: ProductInitia
   const [images, setImages] = useState<ImageRow[]>(initial?.images ?? []);
   const [uploadMsg, setUploadMsg] = useState<ActionState>({});
   // Nouveau produit : photos choisies avant le premier enregistrement, envoyées juste après sa création.
-  const [queued, setQueued] = useState<{ file: File; url: string }[]>([]);
+  const [queued, setQueued] = useState<{ file: File; url: string; cutout: boolean }[]>([]);
+  const [aiCutout, setAiCutout] = useState(true);
+  const [aiStatus, setAiStatus] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const set = <K extends keyof typeof p>(k: K, v: (typeof p)[K]) => setP((prev) => ({ ...prev, [k]: v }));
@@ -107,7 +109,7 @@ export function ProductEditor({ initial, categories }: { initial?: ProductInitia
     };
     startTransition(async () => {
       const res = await saveProduct(payload);
-      if (res.ok && res.id && !initial?.id && queued.length) await uploadFiles(res.id, queued.map((x) => x.file));
+      if (res.ok && res.id && !initial?.id && queued.length) await uploadFiles(res.id, queued);
       setState(res);
       sessionStorage.setItem(FLASH_KEY, JSON.stringify({ productId: initial?.id ?? res.id, res }));
       if (res.id && !initial?.id) router.push(`/admin/produits/${res.id}`);
@@ -115,11 +117,12 @@ export function ProductEditor({ initial, categories }: { initial?: ProductInitia
     });
   };
 
-  const uploadFiles = async (productId: string, files: File[]) => {
-    for (const file of files) {
+  const uploadFiles = async (productId: string, files: { file: File; cutout: boolean }[]) => {
+    for (const { file, cutout } of files) {
       const fd = new FormData();
       fd.set("product_id", productId);
       fd.set("file", file);
+      if (cutout) fd.set("cutout", "1");
       fd.set("alt_text", `${p.name} — flacon`);
       const res = await uploadProductImage(fd);
       setUploadMsg(res);
@@ -127,15 +130,41 @@ export function ProductEditor({ initial, categories }: { initial?: ProductInitia
     }
   };
 
+  // Détourage IA dans le navigateur (modèle téléchargé une fois puis mis en cache) ; photo d'origine en cas d'échec.
+  const cutoutFile = async (file: File): Promise<{ file: File; cutout: boolean }> => {
+    try {
+      const { removeBackground } = await import("@imgly/background-removal");
+      const blob = await removeBackground(file, {
+        output: { format: "image/webp", quality: 0.85 },
+        progress: (key, cur, total) => setAiStatus(fmt(key.startsWith("fetch") ? d.editor.aiDownloading : d.editor.aiWorking, { n: total ? Math.round((cur / total) * 100) : 0 })),
+      });
+      return { file: new File([blob], file.name.replace(/\.\w+$/, "") + ".webp", { type: "image/webp" }), cutout: true };
+    } catch (e) {
+      console.error("Détourage IA impossible", e);
+      setUploadMsg({ error: d.editor.aiFailed });
+      return { file, cutout: false };
+    }
+  };
+
   const onUpload = async (files: FileList | null) => {
     if (!files?.length) return;
-    const list = Array.from(files);
+    const raw = Array.from(files);
     if (fileRef.current) fileRef.current.value = "";
+    const list: { file: File; cutout: boolean }[] = [];
+    for (const f of raw) list.push(aiCutout ? await cutoutFile(f) : { file: f, cutout: false });
+    setAiStatus(null);
     if (initial?.id) await uploadFiles(initial.id, list);
-    else setQueued((ps) => [...ps, ...list.map((file) => ({ file, url: URL.createObjectURL(file) }))]);
+    else setQueued((ps) => [...ps, ...list.map((x) => ({ ...x, url: URL.createObjectURL(x.file) }))]);
   };
   const addPhotosButton = (
-    <label className="a-btn cursor-pointer"><ImagePlus className="size-4" /> {d.editor.addPhotos}<input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple className="sr-only" onChange={(e) => onUpload(e.target.files)} /></label>
+    <label className="a-btn cursor-pointer"><ImagePlus className="size-4" /> {d.editor.addPhotos}<input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple disabled={aiStatus !== null} className="sr-only" onChange={(e) => onUpload(e.target.files)} /></label>
+  );
+  const aiControls = (
+    <div className="space-y-1">
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={aiCutout} onChange={(e) => setAiCutout(e.target.checked)} className="accent-gold" /> <Sparkles className="size-4 text-amber" /> {d.editor.aiCutout}</label>
+      <p className="text-xs text-fg/40">{d.editor.aiCutoutHint}</p>
+      {aiStatus && <p role="status" className="text-sm text-amber">{aiStatus}</p>}
+    </div>
   );
 
   const moveImage = (i: number, d: -1 | 1) => setImages((imgs) => {
@@ -151,8 +180,11 @@ export function ProductEditor({ initial, categories }: { initial?: ProductInitia
   const compare = Number(def?.compare_at_price_tnd) || null;
   const primary = images.find((i) => i.is_primary) ?? images[0];
   // Photo pas encore envoyée (nouveau produit) : aperçu depuis le fichier local.
+  const localImg = (x: { url: string; cutout: boolean }) => x.cutout
+    ? <CutoutStage><img src={x.url} alt="" className="size-full object-contain" /></CutoutStage> // eslint-disable-line @next/next/no-img-element -- blob: local
+    : <img src={x.url} alt="" className="absolute inset-0 size-full object-cover" />; // eslint-disable-line @next/next/no-img-element -- blob: local
   const previewImg = (sizes: string) => !primary && queued[0]
-    ? <img src={queued[0].url} alt="" className="absolute inset-0 size-full object-cover" /> // eslint-disable-line @next/next/no-img-element -- blob: local
+    ? localImg(queued[0])
     : <ProductImage path={primary?.storage_path} alt="" theme={p.theme} sizes={sizes} />;
   const t = THEME_STYLES[p.theme];
 
@@ -267,13 +299,13 @@ export function ProductEditor({ initial, categories }: { initial?: ProductInitia
                 <ul className="flex flex-wrap gap-2">
                   {queued.map((x) => (
                     <li key={x.url} className="relative h-24 w-20 overflow-hidden rounded border border-fg/8">
-                      {/* eslint-disable-next-line @next/next/no-img-element -- aperçu local (blob:) avant envoi */}
-                      <img src={x.url} alt="" className="size-full object-cover" />
+                      {localImg(x)}
                       <button type="button" aria-label={d.editor.removeImage} onClick={() => { URL.revokeObjectURL(x.url); setQueued((ps) => ps.filter((y) => y.url !== x.url)); }} className="absolute end-1 top-1 grid size-7 place-items-center rounded-full bg-bg/80 text-red-700 dark:text-red-300"><Trash2 className="size-3.5" /></button>
                     </li>
                   ))}
                 </ul>
               )}
+              {aiControls}
               <div>{addPhotosButton}</div>
               <p className="text-xs text-fg/40">{d.editor.saveFirst}</p>
               <ActionMessage state={uploadMsg} />
@@ -298,6 +330,7 @@ export function ProductEditor({ initial, categories }: { initial?: ProductInitia
                   ))}
                 </ul>
               )}
+              {aiControls}
               <div className="flex flex-wrap gap-2">
                 {addPhotosButton}
                 <button type="button" className="a-btn" onClick={async () => { const res = await addPlaceholderImage(initial.id, p.theme); setUploadMsg(res); if (res.ok && res.id && res.path) setImages((imgs) => [...imgs, { id: res.id!, storage_path: res.path!, alt_text: "Illustration temporaire du flacon", is_primary: imgs.length === 0 }]); }}>

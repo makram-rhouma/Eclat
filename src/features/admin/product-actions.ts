@@ -94,7 +94,9 @@ export async function uploadProductImage(formData: FormData): Promise<ActionStat
   if (!type || !ALLOWED_IMAGE_TYPES[type]) return { error: "Format non pris en charge (JPEG, PNG, WebP ou AVIF)." };
 
   return adminAction(EDITOR_ROLES, async ({ supabase }) => {
-    const path = `products/${parsed.data.product_id}/${randomUUID()}.${ALLOWED_IMAGE_TYPES[type]}`;
+    // Détourée par l'IA côté admin (fond transparent) : marquée pour l'affichage en scène 3D.
+    const cutout = formData.get("cutout") === "1" && (type === "image/webp" || type === "image/png") ? ".cutout" : "";
+    const path = `products/${parsed.data.product_id}/${randomUUID()}${cutout}.${ALLOWED_IMAGE_TYPES[type]}`;
     check(await supabase.storage.from(MEDIA_BUCKET).upload(path, bytes, { contentType: type, cacheControl: "31536000", upsert: false }));
     const { count } = await supabase.from("product_images").select("id", { count: "exact", head: true }).eq("product_id", parsed.data.product_id).eq("is_primary", true);
     const row = check(await supabase.from("product_images").insert({ product_id: parsed.data.product_id, storage_path: path, alt_text: parsed.data.alt_text, is_primary: !count, sort_order: 99 }).select("id").single());

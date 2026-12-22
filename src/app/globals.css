@@ -240,3 +240,18 @@
 [dir="rtl"] .marquee {
   animation-name: eclat-marquee-rtl;
 }
+
+/* Photo détourée (IA) : flottement 3D léger sur la scène dorée. */
+@keyframes eclat-float {
+  0%, 100% { transform: perspective(800px) translate3d(0, 0, 0) rotateY(-6deg); }
+  50% { transform: perspective(800px) translate3d(0, -4%, 0) rotateY(6deg); }
+}
+.cutout-float { animation: eclat-float 7s ease-in-out infinite; }
+@keyframes eclat-floor {
+  0%, 100% { transform: scaleX(1); opacity: 0.55; }
+  50% { transform: scaleX(0.8); opacity: 0.3; }
+}
+.cutout-floor { animation: eclat-floor 7s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .cutout-float, .cutout-floor { animation: none; }
+}
