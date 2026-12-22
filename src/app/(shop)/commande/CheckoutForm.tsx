@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
-import { Banknote, Lock } from "lucide-react";
+import { Banknote, Lock, Trash2 } from "lucide-react";
 import { lineKey, useCart } from "@/features/cart/CartProvider";
 import { useI18n } from "@/i18n/client";
 import { fmt } from "@/i18n/config";
@@ -12,6 +12,7 @@ import { useQuoteIssues } from "@/features/cart/useQuoteIssues";
 import { placeOrder, type CheckoutState } from "@/features/checkout/actions";
 import { CouponForm, OrderSummary } from "@/components/storefront/OrderSummary";
 import { ProductImage } from "@/components/brand/ProductImage";
+import { QuantityStepper } from "@/components/storefront/CartItem";
 import { formatTnd } from "@/lib/money";
 import type { Governorate } from "@/lib/shipping";
 
@@ -31,7 +32,7 @@ function Field({ name, label, error, required, children, hint }: { name: string;
 
 export function CheckoutForm({ governorates }: { governorates: Governorate[] }) {
   const { t } = useI18n();
-  const { lines, ready } = useCart();
+  const { lines, ready, setQuantity, remove } = useCart();
   const [coupon, setCoupon] = useStoredCoupon();
   const [governorate, setGovernorate] = useState("");
   // Clé d'idempotence stable pour cette page : un double envoi ne crée qu'une commande.
@@ -141,14 +142,18 @@ export function CheckoutForm({ governorates }: { governorates: Governorate[] }) 
           <OrderSummary quote={quote} loading={loading} error={error}>
             <ul className="mt-5 space-y-3 border-t border-line pt-4">
               {lines.map((l) => (
-                <li key={lineKey(l)} className="flex items-center gap-3 text-sm">
+                <li key={lineKey(l)} className="flex items-start gap-3 text-sm">
                   <span className="relative h-14 w-11 shrink-0 overflow-hidden rounded-xl bg-surface-2"><ProductImage path={l.imagePath} alt="" theme={l.theme} color={l.color} sizes="44px" /></span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate">{l.name} {l.volumeMl && <span className="text-muted">· {l.volumeMl} ml</span>} × {l.quantity}</span>
+                    <span className="block truncate">{l.name} {l.volumeMl && <span className="text-muted">· {l.volumeMl} ml</span>}</span>
                     <span className="flex items-center gap-1 text-xs text-muted"><span className="size-2.5 rounded-full" style={{ background: BOTTLE_COLORS[l.color].swatch }} />{t.bottle.colors[l.color]}</span>
                     {issues[l.variantId] && <span className="block text-xs text-danger">{issues[l.variantId]}</span>}
+                    <span className="mt-1.5 flex items-center gap-1">
+                      <QuantityStepper value={l.quantity} max={l.maxQty} label={l.name} onChange={(v) => setQuantity(lineKey(l), v)} />
+                      <button type="button" onClick={() => remove(lineKey(l))} aria-label={`${t.cart.remove} — ${l.name}`} title={t.cart.remove} className="grid size-10 place-items-center rounded-full text-muted transition-colors hover:text-danger"><Trash2 className="size-4" /></button>
+                    </span>
                   </span>
-                  <span>{formatTnd((l.unitPriceTnd * 1000 * l.quantity) / 1000)}</span>
+                  <span className="self-start font-medium">{formatTnd((l.unitPriceTnd * 1000 * l.quantity) / 1000)}</span>
                 </li>
               ))}
             </ul>
