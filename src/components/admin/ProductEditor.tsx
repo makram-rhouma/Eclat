@@ -150,12 +150,16 @@ export function ProductEditor({ initial, categories }: { initial?: ProductInitia
   const price = Number(def?.price_tnd) || 0;
   const compare = Number(def?.compare_at_price_tnd) || null;
   const primary = images.find((i) => i.is_primary) ?? images[0];
+  // Photo pas encore envoyée (nouveau produit) : aperçu depuis le fichier local.
+  const previewImg = (sizes: string) => !primary && queued[0]
+    ? <img src={queued[0].url} alt="" className="absolute inset-0 size-full object-cover" /> // eslint-disable-line @next/next/no-img-element -- blob: local
+    : <ProductImage path={primary?.storage_path} alt="" theme={p.theme} sizes={sizes} />;
   const t = THEME_STYLES[p.theme];
 
   const preview = (
     <div className="space-y-4">
       <div className="overflow-hidden rounded-lg" style={{ background: `linear-gradient(160deg, ${t.bg}, ${t.bg2})` }}>
-        <div className="relative mx-auto aspect-[4/5] w-3/4"><ProductImage path={primary?.storage_path} alt="" theme={p.theme} sizes="300px" /></div>
+        <div className="relative mx-auto aspect-[4/5] w-3/4">{previewImg("300px")}</div>
         <div className={`p-4 ${t.text === "light" ? "text-ivory" : "text-ink"}`}>
           <p className="text-[0.65rem] tracking-[0.2em] uppercase opacity-70">{[p.gender && d.editor.genders[p.gender], p.scent_family].filter(Boolean).join(" · ") || d.editor.family}</p>
           <p className="mt-1 font-display text-3xl leading-tight">{p.name || d.editor.namePh}</p>
@@ -167,7 +171,7 @@ export function ProductEditor({ initial, categories }: { initial?: ProductInitia
       <div className="rounded-lg bg-ivory p-3 text-ink">
         <p className="text-[0.65rem] tracking-widest text-muted uppercase">{d.editor.catalogCard}</p>
         <div className="mt-2 flex gap-3">
-          <div className="relative h-24 w-20 overflow-hidden rounded bg-sand"><ProductImage path={primary?.storage_path} alt="" theme={p.theme} sizes="80px" /></div>
+          <div className="relative h-24 w-20 overflow-hidden rounded bg-sand">{previewImg("80px")}</div>
           <div className="min-w-0">
             <p className="truncate font-display text-xl">{p.name || d.editor.namePh}</p>
             <p className="text-xs text-muted">{def?.volume_ml ? `${def.volume_ml} ml` : ""}</p>
